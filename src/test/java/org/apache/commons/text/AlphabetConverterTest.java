@@ -267,6 +267,20 @@ class AlphabetConverterTest {
     }
 
     @Test
+    void testToStringRendersEncodedValues() {
+        // original "a b c d" over a 2-letter encoding alphabet yields a 3-letter encoding per original letter.
+        final AlphabetConverter ac = AlphabetConverter.createConverterFromChars(new Character[] { 'a', 'b', 'c', 'd' }, BINARY,
+                ArrayUtils.EMPTY_CHARACTER_OBJECT_ARRAY);
+        final String str = ac.toString();
+        // toString() must render each "original -> encoded" mapping using the encoded value,
+        // not the integer code point of the original letter.
+        ac.getOriginalToEncoded().forEach((codePoint, encoded) -> {
+            final String mapping = new String(Character.toChars(codePoint)) + " -> " + encoded;
+            assertTrue(str.contains(mapping), () -> "toString() is missing mapping '" + mapping + "': " + str);
+        });
+    }
+
+    @Test
     void testUnexpectedEndWhileDecodingTest() {
         final String toDecode = "00d01d0";
         assertEquals("Unexpected end of string while decoding " + toDecode,
