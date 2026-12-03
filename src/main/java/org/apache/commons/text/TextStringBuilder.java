@@ -1900,6 +1900,9 @@ public class TextStringBuilder implements CharSequence, Appendable, Serializable
         if (this == other) {
             return true;
         }
+        if (other == null) {
+            return false;
+        }
         if (this.size != other.size) {
             return false;
         }
