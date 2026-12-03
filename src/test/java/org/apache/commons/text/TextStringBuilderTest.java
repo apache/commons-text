@@ -959,8 +959,10 @@ class TextStringBuilderTest {
         assertTrue(sb1.equalsIgnoreCase(sb1));
         assertTrue(sb1.equalsIgnoreCase(sb2));
         assertTrue(sb2.equalsIgnoreCase(sb2));
+        assertFalse(sb1.equalsIgnoreCase(null));
 
         sb1.append("abc");
+        assertFalse(sb1.equalsIgnoreCase(null));
         assertFalse(sb1.equalsIgnoreCase(sb2));
 
         sb2.append("ABC");
