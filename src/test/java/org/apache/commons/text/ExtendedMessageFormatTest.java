@@ -18,6 +18,7 @@ package org.apache.commons.text;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.text.DateFormat;
@@ -36,6 +37,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test case for {@link ExtendedMessageFormat}.
@@ -452,6 +455,49 @@ class ExtendedMessageFormatTest {
         assertEquals("Lower: foo Upper: BAR", emf.format(new Object[] { "FOO", "BAR" }));
         assertEquals("Lower: foo Upper: BAR", emf.format(new Object[] { "FOO", "bar" }));
         assertEquals("Lower: foo Upper: BAR", emf.format(new Object[] { "foo", "BAR" }));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "{0,upper }", "{0,upper\t}", "{0,upper\n}", "{ 0 , upper }" })
+    void testExtendedFormatsWithWhitespacePatterns(final String pattern) {
+        final ExtendedMessageFormat emf = new ExtendedMessageFormat(pattern, registry);
+        assertEquals("FOO", emf.format(new Object[] { "foo" }));
+        final ExtendedMessageFormat reconstructed = new ExtendedMessageFormat(emf.toPattern(), registry);
+        assertEquals("FOO", reconstructed.format(new Object[] { "foo" }));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", ", style " })
+    void testExtendedFormatsWithStyleInputs(final String style) {
+        final Map<String, FormatFactory> customRegistry = new HashMap<>();
+        customRegistry.put("upper", (name, arguments, locale) -> {
+            assertEquals("upper", name, "format name");
+            assertEquals(Locale.ROOT, locale, "locale");
+            if (style.isEmpty()) {
+                assertNull(arguments, "arguments should be null for empty style");
+            } else {
+                assertEquals(style.substring(2).trim(), arguments, "style arguments");
+            }
+            return UpperCaseFormat.INSTANCE;
+        });
+        final String pattern = "{0, upper " + style + "}";
+        final ExtendedMessageFormat emf = new ExtendedMessageFormat(pattern, Locale.ROOT, customRegistry);
+        assertEquals("FOO", emf.format(new Object[] { "foo" }), "format for style: " + style);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "unknown", "UPPER" })
+    void testExtendedFormatsWithUnknownNames(final String name) {
+        assertThrowsExactly(IllegalArgumentException.class, () -> new ExtendedMessageFormat("{0, " + name + " }", registry));
+    }
+
+    @Test
+    void testBuiltInNumberFormatWithWhitespace() {
+        final String pattern = "{0, number }";
+        final ExtendedMessageFormat emf = new ExtendedMessageFormat(pattern, Locale.ROOT, registry);
+        final MessageFormat mf = new MessageFormat(pattern, Locale.ROOT);
+        final Object[] args = { Double.valueOf("1234.5") };
+        assertEquals(mf.format(args), emf.format(args), "format with padded built-in number");
     }
 
     @Test
