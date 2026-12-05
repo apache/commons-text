@@ -153,7 +153,7 @@ public class TextStringBuilder implements CharSequence, Appendable, Serializable
         /** {@inheritDoc} */
         @Override
         public long skip(long n) {
-            if (pos + n > size()) {
+            if (n > size() - pos) {
                 n = size() - pos;
             }
             if (n < 0) {
