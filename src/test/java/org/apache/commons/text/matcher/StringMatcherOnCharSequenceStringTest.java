@@ -50,6 +50,22 @@ class StringMatcherOnCharSequenceStringTest {
     }
 
     @Test
+    void testAndMatcherIndices() {
+        final StringMatcher matcher = StringMatcherFactory.INSTANCE.andMatcher(StringMatcherFactory.INSTANCE.charMatcher('c'),
+                StringMatcherFactory.INSTANCE.charMatcher('d'));
+        assertEquals(2, matcher.size());
+        assertEquals(2, matcher.isMatch(INPUT2, 2, 0, INPUT2_LENGTH));
+        assertEquals(2, matcher.isMatch(INPUT2, 2, 0, 4));
+        // 'd' is at index 3, outside of the active buffer
+        assertEquals(0, matcher.isMatch(INPUT2, 2, 0, 3));
+        // the first matcher matches the last character of the active buffer
+        final StringMatcher atEnd = StringMatcherFactory.INSTANCE.andMatcher(StringMatcherFactory.INSTANCE.charMatcher('f'),
+                StringMatcherFactory.INSTANCE.charMatcher('g'));
+        assertEquals(0, atEnd.isMatch(INPUT2, 5, 0, INPUT2_LENGTH));
+        assertEquals(0, atEnd.isMatch(INPUT2, 5));
+    }
+
+    @Test
     void testAndMatcher_char() {
         final StringMatcher matcher1 = StringMatcherFactory.INSTANCE.andMatcher(StringMatcherFactory.INSTANCE.charMatcher('c'),
                 StringMatcherFactory.INSTANCE.stringMatcher("de"));

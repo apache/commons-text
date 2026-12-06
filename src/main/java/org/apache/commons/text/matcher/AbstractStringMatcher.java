@@ -57,6 +57,10 @@ abstract class AbstractStringMatcher implements StringMatcher {
             int curStart = start;
             for (final StringMatcher stringMatcher : stringMatchers) {
                 if (stringMatcher != null) {
+                    if (curStart >= bufferEnd) {
+                        // the next matcher would start outside of the active buffer
+                        return 0;
+                    }
                     final int len = stringMatcher.isMatch(buffer, curStart, bufferStart, bufferEnd);
                     if (len == 0) {
                         return 0;
@@ -74,6 +78,10 @@ abstract class AbstractStringMatcher implements StringMatcher {
             int curStart = start;
             for (final StringMatcher stringMatcher : stringMatchers) {
                 if (stringMatcher != null) {
+                    if (curStart >= bufferEnd) {
+                        // the next matcher would start outside of the active buffer
+                        return 0;
+                    }
                     final int len = stringMatcher.isMatch(buffer, curStart, bufferStart, bufferEnd);
                     if (len == 0) {
                         return 0;
