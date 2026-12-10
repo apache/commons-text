@@ -1436,13 +1436,17 @@ public class StringSubstitutor {
         int bufEnd = offset + length;
         int pos = offset;
         int escPos = -1;
+        int unescapedPos = -1;
         outer: while (pos < bufEnd) {
             final int startMatchLen = prefixMatcher.isMatch(builder, pos, offset, bufEnd);
             if (startMatchLen == 0) {
                 pos++;
             } else {
                 // found variable start marker
-                if (pos > offset && builder.charAt(pos - 1) == escapeCh) {
+                if (pos == unescapedPos) {
+                    // this marker already consumed its escape character, the next one to its left does not escape it again
+                    unescapedPos = -1;
+                } else if (pos > offset && builder.charAt(pos - 1) == escapeCh) {
                     // escape detected
                     if (preserveEscapes) {
                         // keep escape
@@ -1475,7 +1479,9 @@ public class StringSubstitutor {
                                 final boolean escapedVariableStartsWithNestedPrefix = prefixMatcher.isMatch(builder, startPos + startMatchLen, offset,
                                         bufEnd) != 0;
                                 final boolean hasOuterSuffix = hasLaterSuffix(builder, pos + endMatchLen, offset, bufEnd, suffixMatcher);
-                                pos = escapedVariableStartsWithNestedPrefix && !hasOuterSuffix ? escPos : startPos + 1;
+                                final boolean rescanMarker = escapedVariableStartsWithNestedPrefix && !hasOuterSuffix;
+                                pos = rescanMarker ? escPos : startPos + 1;
+                                unescapedPos = rescanMarker ? escPos : -1;
                                 // delete escape
                                 builder.deleteCharAt(escPos);
                                 escPos = -1;

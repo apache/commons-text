@@ -288,6 +288,17 @@ public class StringSubstitutorTest {
     }
 
     /**
+     * Tests interpolation with weird boundary patterns.
+     */
+    @Test
+    void testReplace_JiraText178_WeirdPatterns4() throws IOException {
+        // A run of escape characters loses one character, not all of them.
+        doReplace("$${${a}", "$$${${a}", false); // not "${${a}"
+        doReplace("$$${${a}", "$$$${${a}", false); // not "${${a}"
+        doReplace("$${${}", "$$${${}", false); // not "${${}"
+    }
+
+    /**
      * Tests adjacent keys.
      */
     @Test
