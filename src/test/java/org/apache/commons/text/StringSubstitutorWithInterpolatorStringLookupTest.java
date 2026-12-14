@@ -71,6 +71,21 @@ class StringSubstitutorWithInterpolatorStringLookupTest {
         testCustomFunctionWithDefaults(false);
     }
 
+    /**
+     * Tests that a caller's lookup wins over the default lookup registered under the same key.
+     */
+    @Test
+    void testCustomLookupWithSameKeyAsDefault() {
+        final Map<String, StringLookup> stringLookupMap = new HashMap<>();
+        stringLookupMap.put(StringLookupFactory.KEY_FILE, key -> "refused");
+        final StringSubstitutor strSubst = new StringSubstitutor(
+            StringLookupFactory.INSTANCE.interpolatorStringLookup(stringLookupMap, null, true));
+        assertEquals("refused",
+            strSubst.replace("${file:UTF-8:src/test/resources/org/apache/commons/text/document.properties}"));
+        // the defaults the caller did not override are still in place
+        assertEquals(System.getProperty("user.name"), strSubst.replace("${sys:user.name}"));
+    }
+
     @Test
     void testCustomMapWithDefaults() {
         testCustomMapWithDefaults(true);
