@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
@@ -35,6 +38,7 @@ import java.util.Set;
 import javax.xml.XMLConstants;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junitpioneer.jupiter.DefaultLocale;
 
 /**
@@ -104,6 +108,23 @@ class StringLookupFactoryTest {
     @Test
     void testAddDefaultStringLookupsNull() {
         StringLookupFactory.INSTANCE.addDefaultStringLookups(null);
+    }
+
+    @Test
+    void testBuilderCopiesFences(@TempDir final Path tempDir) throws IOException {
+        // The factory rebuilds its fenced lookups from the fence array on every call, so holding
+        // on to the caller's array lets a later write to that array widen the fence of every
+        // lookup handed out afterwards.
+        final Path insideDir = Files.createDirectory(tempDir.resolve("inside"));
+        final Path outsideDir = Files.createDirectory(tempDir.resolve("outside"));
+        final Path insideFile = Files.write(insideDir.resolve("inside.txt"), "inside".getBytes(StandardCharsets.UTF_8));
+        final Path outsideFile = Files.write(outsideDir.resolve("outside.txt"), "outside".getBytes(StandardCharsets.UTF_8));
+        final Path[] fences = { insideDir };
+        final StringLookupFactory factory = StringLookupFactory.builder().setFences(fences).get();
+        assertEquals("inside", factory.fileStringLookup().lookup("UTF-8:" + insideFile));
+        assertThrows(IllegalArgumentException.class, () -> factory.fileStringLookup().lookup("UTF-8:" + outsideFile));
+        fences[0] = tempDir;
+        assertThrows(IllegalArgumentException.class, () -> factory.fileStringLookup().lookup("UTF-8:" + outsideFile));
     }
 
     @Test

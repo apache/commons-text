@@ -256,12 +256,15 @@ public final class StringLookupFactory {
          * <p>
          * Path Fences apply to the file, property, and XML string lookups.
          * </p>
+         * <p>
+         * The array is copied, so later changes to it do not affect the fences of the built factory.
+         * </p>
          *
          * @param fences Path resolution fences.
          * @return {@code this} instance.
          */
         public Builder setFences(final Path... fences) {
-            this.fences = fences;
+            this.fences = fences != null ? fences.clone() : null;
             return this;
         }
 
