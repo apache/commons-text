@@ -487,7 +487,7 @@ public final class AlphabetConverter {
         originalToEncoded.forEach((k, v) ->
             sb.append(codePointToString(k))
               .append(ARROW)
-              .append(k)
+              .append(v)
               .append(System.lineSeparator()));
         // @formatter:on
         return sb.toString();
