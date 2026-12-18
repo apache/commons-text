@@ -732,8 +732,10 @@ public class StringSubstitutorTest {
     }
 
     @Test
-    void testReplaceTakingThreeArgumentsThrowsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> StringSubstitutor.replace(null, (Properties) null));
+    void testReplaceWithNullProperties() {
+        assertNull(StringSubstitutor.replace(null, (Properties) null));
+        assertNull(StringSubstitutor.replace(null, new Properties()));
+        assertEquals("${key}", StringSubstitutor.replace(new StringBuilder("${key}"), (Properties) null));
     }
 
     @Test

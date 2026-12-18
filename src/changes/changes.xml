@@ -73,6 +73,7 @@ The <action> type attribute can be add,update,fix,remove.
       <action type="fix" dev="ggregory" due-to="Weiki, Gary Gregory">Compare characters by value in DamerauLevenshteinDistance (#770).</action>
       <action type="fix" dev="ggregory" due-to="Jeff Lenamon, Gary Gregory">StringMatcher.isMatch(CharSequence, int, int, int) forwards bufferEnd as bufferStart (#768).</action>
       <action type="fix" dev="pkarwasz" due-to="Piotr P. Karwasz, Gary Gregory">XmlStringLookup resolves relative system identifiers against the XML document, instead of the current working directory.</action>
+      <action type="fix" issue="TEXT-247" due-to="Sergi Parpal, hutiefang76">Return null when substituting a null source with null properties.</action>
       <!-- ADD -->
       <action type="add" dev="pkarwasz" due-to="Piotr P. Karwasz, Gary Gregory">XmlStringLookup creates its XML parser and XPath factories through Commons Secure XML.</action>
       <action type="add" dev="pkarwasz" due-to="Piotr P. Karwasz, Gary Gregory">XmlStringLookup resolves external DTD subsets and entities from its Path fences.</action>

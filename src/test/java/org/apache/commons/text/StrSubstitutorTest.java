@@ -654,8 +654,8 @@ class StrSubstitutorTest {
     }
 
     @Test
-    void testReplaceTakingThreeArgumentsThrowsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> StrSubstitutor.replace(null, (Properties) null));
+    void testReplaceWithNullProperties() {
+        assertNull(StrSubstitutor.replace(null, (Properties) null));
     }
 
     /**
