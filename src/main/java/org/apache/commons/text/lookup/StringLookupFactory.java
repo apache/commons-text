@@ -665,13 +665,17 @@ public final class StringLookupFactory {
      * <p>
      * The format of the property string is a comma-separated list of names from the {@link DefaultStringLookup} enum.
      * </p>
+     * <p>
+     * A mapping already present in {@code stringLookupMap} is kept, so a caller's own lookup is never replaced by the default lookup of the same, lower-case,
+     * key.
+     * </p>
      *
      * @param stringLookupMap The map of string lookups to edit.
      * @since 1.5
      */
     public void addDefaultStringLookups(final Map<String, StringLookup> stringLookupMap) {
         if (stringLookupMap != null) {
-            stringLookupMap.putAll(DefaultStringLookupsHolder.INSTANCE.getDefaultStringLookups());
+            DefaultStringLookupsHolder.INSTANCE.getDefaultStringLookups().forEach(stringLookupMap::putIfAbsent);
         }
     }
 

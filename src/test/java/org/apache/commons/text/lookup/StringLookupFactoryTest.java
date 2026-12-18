@@ -94,6 +94,21 @@ class StringLookupFactoryTest {
         }
     }
 
+    /**
+     * Tests that a lookup the caller already put in the map survives the defaults.
+     */
+    @Test
+    void testAddDefaultStringLookupsKeepsCallerEntries() {
+        final StringLookup caller = key -> "caller";
+        final String fileKey = StringLookupFactory.toKey(StringLookupFactory.KEY_FILE);
+        final Map<String, StringLookup> stringLookupMap = new HashMap<>();
+        stringLookupMap.put(fileKey, caller);
+        StringLookupFactory.INSTANCE.addDefaultStringLookups(stringLookupMap);
+        assertSame(caller, stringLookupMap.get(fileKey));
+        assertNotNull(stringLookupMap.get(StringLookupFactory.toKey(StringLookupFactory.KEY_SYS)));
+        assertDefaultKeys(stringLookupMap);
+    }
+
     @Test
     void testAddDefaultStringLookupsMap() {
         final Map<String, StringLookup> stringLookupMap = new HashMap<>();
