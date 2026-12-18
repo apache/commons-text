@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.stream.IntStream;
 
 import org.apache.commons.lang3.ArrayUtils;
@@ -585,6 +586,20 @@ class WordUtilsTest {
         input = "flammableinflammable";
         expected = "flammableinflam\nmable";
         assertEquals(expected, WordUtils.wrap(input, 15, "\n", true, "/"));
+    }
+
+    @Test
+    void testWrapManyLongWordsIsLinear() {
+        // each word is longer than wrapLength, so every line goes through the "do not wrap long word" branch
+        final int words = 200_000;
+        final String input = String.join(" ", Collections.nCopies(words, "ab"));
+        final String expected = String.join("\n", Collections.nCopies(words, "ab"));
+        assertTimeout(Duration.ofSeconds(2), () -> assertEquals(expected, WordUtils.wrap(input, 1, "\n", false)));
+        assertEquals("ab", WordUtils.wrap("ab", 1, "\n", false));
+        assertEquals("ab\nab", WordUtils.wrap("ab ab", 1, "\n", false));
+        assertEquals("ab\nab\n", WordUtils.wrap("ab ab ", 1, "\n", false));
+        assertEquals("abc\ndef", WordUtils.wrap("abc def", 2, "\n", false));
+        assertEquals("abc/def", WordUtils.wrap("abc/def", 2, "\n", false, "^/"));
     }
 
     @Test

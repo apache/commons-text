@@ -809,10 +809,10 @@ public class WordUtils {
                 matcherSize = -1;
             } else {
                 // do not wrap really long word, just extend beyond limit
-                matcher = patternToWrapOn.matcher(str.substring(offset + wrapLength));
+                matcher = patternToWrapOn.matcher(str).region(offset + wrapLength, inputLineLength);
                 if (matcher.find()) {
                     matcherSize = matcher.end() - matcher.start();
-                    spaceToWrapAt = matcher.start() + offset + wrapLength;
+                    spaceToWrapAt = matcher.start();
                 }
                 if (spaceToWrapAt >= 0) {
                     if (matcherSize == 0 && offset != 0) {
