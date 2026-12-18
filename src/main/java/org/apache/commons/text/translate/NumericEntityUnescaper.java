@@ -60,6 +60,17 @@ public class NumericEntityUnescaper extends CharSequenceTranslator {
     private static final EnumSet<OPTION> DEFAULT_OPTIONS = EnumSet
         .copyOf(Collections.singletonList(OPTION.semiColonRequired));
 
+    /**
+     * Tests whether the given character is a digit of a numeric entity of the given kind.
+     *
+     * @param ch    The char to check.
+     * @param isHex Whether the entity is hexadecimal.
+     * @return true if the given char is a digit of such an entity.
+     */
+    private static boolean isEntityDigit(final char ch, final boolean isHex) {
+        return isHex ? CharUtils.isHex(ch) : CharUtils.isAsciiNumeric(ch);
+    }
+
     /** EnumSet of OPTIONS, given from the constructor, read-only. */
     private final EnumSet<OPTION> options;
 
@@ -123,7 +134,7 @@ public class NumericEntityUnescaper extends CharSequenceTranslator {
             }
             int end = start;
             // Note that this supports character codes without a ; on the end
-            while (end < seqEnd && CharUtils.isHex(input.charAt(end))) {
+            while (end < seqEnd && isEntityDigit(input.charAt(end), isHex)) {
                 end++;
             }
             final boolean semiNext = end != seqEnd && input.charAt(end) == ';';

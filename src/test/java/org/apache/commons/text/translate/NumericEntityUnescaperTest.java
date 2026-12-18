@@ -42,6 +42,18 @@ class NumericEntityUnescaperTest {
     }
 
     @Test
+    void testDecimalEntityFollowedByHexLetter() {
+        final NumericEntityUnescaper optional = new NumericEntityUnescaper(NumericEntityUnescaper.OPTION.semiColonOptional);
+        assertEquals("Ab", optional.translate("&#65b"), "Failed to end a decimal entity at the first non-decimal digit");
+        assertEquals("javascript:alert(1)", optional.translate("&#106avascript:alert(1)"),
+                "Failed to end a decimal entity at the first non-decimal digit");
+        assertEquals("jvascript", optional.translate("&#x6avascript"), "Failed to read the hex digits of a hexadecimal entity");
+        assertEquals("&#65b", new NumericEntityUnescaper().translate("&#65b"), "Failed to ignore a decimal entity without a semicolon");
+        assertThrows(IllegalArgumentException.class,
+                () -> new NumericEntityUnescaper(NumericEntityUnescaper.OPTION.errorIfNoSemiColon).translate("&#65a;"));
+    }
+
+    @Test
     void testOutOfBounds() {
         final NumericEntityUnescaper neu = new NumericEntityUnescaper();
         assertEquals("Test &", neu.translate("Test &"), "Failed to ignore when last character is &");
