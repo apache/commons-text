@@ -29,6 +29,23 @@ class LevenshteinDetailedDistanceTest {
     private static final LevenshteinDetailedDistance UNLIMITED_DISTANCE = LevenshteinDetailedDistance.getDefaultInstance();
 
     @Test
+    void testApplyMatchesLevenshteinDistance() {
+        // "aba" becomes "bab" by deleting the leading 'a' and appending 'b'.
+        LevenshteinResults results = UNLIMITED_DISTANCE.apply("aba", "bab");
+        assertEquals(2, results.getDistance());
+        assertEquals(1, results.getInsertCount());
+        assertEquals(1, results.getDeleteCount());
+        assertEquals(0, results.getSubstituteCount());
+
+        // "abab" becomes "baba" the same way.
+        results = UNLIMITED_DISTANCE.apply("abab", "baba");
+        assertEquals(2, results.getDistance());
+        assertEquals(1, results.getInsertCount());
+        assertEquals(1, results.getDeleteCount());
+        assertEquals(0, results.getSubstituteCount());
+    }
+
+    @Test
     void testApplyThrowsIllegalArgumentExceptionAndCreatesLevenshteinDetailedDistanceTakingInteger() {
         assertThrows(IllegalArgumentException.class, () -> {
             final LevenshteinDetailedDistance levenshteinDetailedDistance = new LevenshteinDetailedDistance(0);
@@ -54,6 +71,16 @@ class LevenshteinDetailedDistanceTest {
     @Test
     void testApplyWithNullString() {
         assertThrows(IllegalArgumentException.class, () -> new LevenshteinDetailedDistance(0).apply((String) null, (String) null));
+    }
+
+    @Test
+    void testApplyWithinThreshold() {
+        // "aa" becomes "aab" with a single insert, so a threshold of one must not report more than one operation.
+        final LevenshteinResults results = new LevenshteinDetailedDistance(1).apply("aa", "aab");
+        assertEquals(1, results.getDistance());
+        assertEquals(1, results.getInsertCount());
+        assertEquals(0, results.getDeleteCount());
+        assertEquals(0, results.getSubstituteCount());
     }
 
     @Test
