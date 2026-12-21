@@ -87,9 +87,11 @@ public class LevenshteinDetailedDistance implements EditDistance<LevenshteinResu
                 continue;
             }
             // handling insert and delete cases.
+            // The diagonal cell is only on a minimal path when it costs one less than the current cell. Stepping
+            // diagonally when it does not leaves that path and counts more operations than the distance allows.
             deleted = false;
             added = false;
-            if (data - 1 == dataAtLeft && data <= dataAtDiagonal && data <= dataAtTop || dataAtDiagonal == -1 && dataAtTop == -1) { // NOPMD
+            if (data - 1 != dataAtDiagonal && data - 1 == dataAtLeft) {
                 columnIndex--;
                 if (swapped) {
                     addCount++;
@@ -98,7 +100,7 @@ public class LevenshteinDetailedDistance implements EditDistance<LevenshteinResu
                     delCount++;
                     deleted = true;
                 }
-            } else if (data - 1 == dataAtTop && data <= dataAtDiagonal && data <= dataAtLeft || dataAtDiagonal == -1 && dataAtLeft == -1) { // NOPMD
+            } else if (data - 1 != dataAtDiagonal && data - 1 == dataAtTop) {
                 rowIndex--;
                 if (swapped) {
                     delCount++;
@@ -209,6 +211,11 @@ public class LevenshteinDetailedDistance implements EditDistance<LevenshteinResu
         int[] d = new int[n + 1]; // cost array, horizontally
         int[] tempD; // placeholder to assist in swapping p and d
         final int[][] matrix = new int[m + 1][n + 1];
+        // only the diagonal stripe of the matrix is computed below, so mark every cell as unreachable first;
+        // left as zero they look like cheap neighbours to findDetailedResults, which then walks off the path
+        for (final int[] row : matrix) {
+            Arrays.fill(row, Integer.MAX_VALUE);
+        }
         // filling the first row and first column values in the matrix
         for (int index = 0; index <= n; index++) {
             matrix[0][index] = index;
