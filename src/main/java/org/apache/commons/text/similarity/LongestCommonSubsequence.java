@@ -145,10 +145,16 @@ public class LongestCommonSubsequence implements SimilarityScore<Integer> {
     }
 
     /*
-     *  A method for CharSequence reversal.
+     * Reverses the CharSequence char-by-char so surrogate pairs are also reversed
+     * for char-indexed Hirschberg Algorithm C.
      */
     private static String reverse(final CharSequence s) {
-        return new StringBuilder(s).reverse().toString();
+        final int length = s.length();
+        final char[] chars = new char[length];
+        for (int i = 0; i < length; i++) {
+            chars[i] = s.charAt(length - 1 - i);
+        }
+        return new String(chars);
     }
 
     /**

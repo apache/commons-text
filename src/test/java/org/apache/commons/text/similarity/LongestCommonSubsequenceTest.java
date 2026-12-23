@@ -139,6 +139,21 @@ class LongestCommonSubsequenceTest {
     }
 
     @Test
+    void testLongestCommonSubsequenceSupplementaryCharacters() {
+        final String emoji = "\uD83D\uDE00";
+        assertEquals(2, subject.apply(emoji, emoji));
+        assertEquals(emoji, subject.longestCommonSubsequence(emoji, emoji));
+
+        final String wrapped = "a" + emoji + "b";
+        assertEquals(4, subject.apply(wrapped, wrapped));
+        assertEquals(wrapped, subject.longestCommonSubsequence(wrapped, wrapped));
+
+        final String multi = emoji + "x\uD83D\uDE80";
+        assertEquals(5, subject.apply(multi, multi));
+        assertEquals(multi, subject.longestCommonSubsequence(multi, multi));
+    }
+
+    @Test
     void testLongestCommonSubstringLengthArray() {
         assertArrayEquals(new int[][]{ {0, 0, 0, 0}, {0, 1, 1, 1}, {0, 1, 2, 2}}, subject.longestCommonSubstringLengthArray("ab", "abc"));
     }
