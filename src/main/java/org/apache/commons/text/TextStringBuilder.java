@@ -2067,15 +2067,19 @@ public class TextStringBuilder implements CharSequence, Appendable, Serializable
      */
     public int indexOf(final String str, int startIndex) {
         startIndex = Math.max(0, startIndex);
-        if (str == null || startIndex >= size) {
+        if (str == null) {
             return StringUtils.INDEX_NOT_FOUND;
         }
         final int strLen = str.length();
+        if (strLen == 0) {
+            // same as java.lang.String: an empty string is found at any index, capped at the size
+            return Math.min(startIndex, size);
+        }
+        if (startIndex >= size) {
+            return StringUtils.INDEX_NOT_FOUND;
+        }
         if (strLen == 1) {
             return indexOf(str.charAt(0), startIndex);
-        }
-        if (strLen == 0) {
-            return startIndex;
         }
         if (strLen > size) {
             return StringUtils.INDEX_NOT_FOUND;

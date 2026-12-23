@@ -1036,6 +1036,11 @@ class StrBuilderTest {
         assertEquals(-1, sb.indexOf("abcdef", 0));
         assertEquals(0, sb.indexOf("", 0));
         assertEquals(1, sb.indexOf("", 1));
+        // should work like String#indexOf
+        assertEquals("abab".indexOf("", 4), sb.indexOf("", 4));
+        assertEquals("abab".indexOf("", 5), sb.indexOf("", 5));
+        assertEquals("".indexOf("", 0), new StrBuilder().indexOf("", 0));
+        assertTrue(new StrBuilder().contains(""));
 
         // should work like String#indexOf
         assertEquals("abab".indexOf("a", 1), sb.indexOf("a", 1));
