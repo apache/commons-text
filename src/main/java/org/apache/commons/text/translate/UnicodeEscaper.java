@@ -101,14 +101,20 @@ public class UnicodeEscaper extends CodePointTranslator {
     }
 
     /**
-     * Converts the given code point to a hexadecimal string of the form {@code "\\uXXXX"}.
+     * Converts the given code point to a hexadecimal string of the form {@code "\\uXXXX"}, or
+     * {@code "\\uXXXX\\uXXXX"} for a supplementary code point, which is escaped as a UTF-16
+     * surrogate pair so that {@link UnicodeUnescaper} can read it back.
      *
      * @param codePoint
      *            a Unicode code point.
      * @return The hexadecimal string for the given code point.
      */
     protected String toUtf16Escape(final int codePoint) {
-        return "\\u" + hex(codePoint);
+        final char[] surrogatePair = Character.toChars(codePoint);
+        if (surrogatePair.length == 1) {
+            return "\\u" + hex(codePoint);
+        }
+        return "\\u" + hex(surrogatePair[0]) + "\\u" + hex(surrogatePair[1]);
     }
 
     /**

@@ -43,6 +43,16 @@ class UnicodeEscaperTest {
     }
 
     @Test
+    void testSupplementaryCodePoint() {
+        final UnicodeEscaper escaper = UnicodeEscaper.above(0x7f);
+        // U+1F600 is a supplementary code point, a surrogate pair in UTF-16.
+        final String input = "A😀Z";
+        final String result = escaper.translate(input);
+        assertEquals("A\\uD83D\\uDE00Z", result, "Failed to escape a supplementary code point as a UTF-16 surrogate pair");
+        assertEquals(input, new UnicodeUnescaper().translate(result), "Failed to unescape an escaped supplementary code point");
+    }
+
+    @Test
     void testBetween() {
         final UnicodeEscaper escaper = UnicodeEscaper.between('F', 'L');
         final String input = "ADFGZ";
