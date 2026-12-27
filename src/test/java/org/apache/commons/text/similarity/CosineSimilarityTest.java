@@ -22,10 +22,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class CosineSimilarityTest {
@@ -35,6 +37,14 @@ class CosineSimilarityTest {
         for (int i = 0; i < size; i++) {
             map.put("t" + (i + seed), 1 + (i * 7 + seed) % 5);
         }
+        return map;
+    }
+
+    private static Map<CharSequence, Integer> vector(final int x, final int y, final int z) {
+        final Map<CharSequence, Integer> map = new LinkedHashMap<>();
+        map.put("x", x);
+        map.put("y", y);
+        map.put("z", z);
         return map;
     }
 
@@ -91,6 +101,21 @@ class CosineSimilarityTest {
                 }
             }
         }
+    }
+
+    /**
+     * Tests weights whose sums of squares are not exactly representable as a double, or overflow a long.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "100000000, 1, 1",
+        "300000000, 3, 3",
+        "2147483647, 2147483647, 2147483647"
+    })
+    void testCosineSimilarityOfLargeWeights(final int x, final int y, final int z) {
+        final Map<CharSequence, Integer> map = vector(x, y, z);
+        assertEquals(1.0, CosineSimilarity.INSTANCE.cosineSimilarity(map, new HashMap<>(map)));
+        assertEquals(-1.0, CosineSimilarity.INSTANCE.cosineSimilarity(map, negate(map)));
     }
 
     @Test

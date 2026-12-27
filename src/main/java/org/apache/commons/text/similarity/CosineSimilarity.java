@@ -16,6 +16,7 @@
  */
 package org.apache.commons.text.similarity;
 
+import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -58,20 +59,14 @@ public class CosineSimilarity {
         }
         final Set<CharSequence> intersection = getIntersection(leftVector, rightVector);
         final double dotProduct = dot(leftVector, rightVector, intersection);
-        double d1 = 0.0d;
-        for (final Integer value : leftVector.values()) {
-            d1 += Math.pow(value, 2);
-        }
-        double d2 = 0.0d;
-        for (final Integer value : rightVector.values()) {
-            d2 += Math.pow(value, 2);
-        }
+        final double d1 = dot(leftVector, leftVector, leftVector.keySet());
+        final double d2 = dot(rightVector, rightVector, rightVector.keySet());
         final double cosineSimilarity;
         if (d1 <= 0.0 || d2 <= 0.0) {
             cosineSimilarity = 0.0;
         } else {
-            // A single sqrt is exact for identical vectors; the clamp absorbs remaining rounding error.
-            cosineSimilarity = Math.min(1.0, dotProduct / Math.sqrt(d1 * d2));
+            // A single sqrt is exact for identical or opposite vectors; the clamp absorbs remaining rounding error.
+            cosineSimilarity = Math.max(-1.0, Math.min(1.0, dotProduct / Math.sqrt(d1 * d2)));
         }
         return cosineSimilarity;
     }
@@ -79,7 +74,7 @@ public class CosineSimilarity {
     /**
      * Computes the dot product of two vectors. It ignores remaining elements. It means
      * that if a vector is longer than other, then a smaller part of it will be used to compute
-     * the dot product.
+     * the dot product. The sum is exact and rounded only once, on conversion to {@code double}.
      *
      * @param leftVector left vector.
      * @param rightVector right vector.
@@ -87,11 +82,11 @@ public class CosineSimilarity {
      * @return The dot product.
      */
     private double dot(final Map<CharSequence, Integer> leftVector, final Map<CharSequence, Integer> rightVector, final Set<CharSequence> intersection) {
-        long dotProduct = 0;
+        BigInteger dotProduct = BigInteger.ZERO;
         for (final CharSequence key : intersection) {
-            dotProduct += leftVector.get(key) * (long) rightVector.get(key);
+            dotProduct = dotProduct.add(BigInteger.valueOf(leftVector.get(key) * (long) rightVector.get(key)));
         }
-        return dotProduct;
+        return dotProduct.doubleValue();
     }
 
     /**
