@@ -164,6 +164,9 @@ public class ExtendedMessageFormat extends MessageFormat {
 
     /**
      * Consumes a quoted string, adding it to {@code appendTo} if specified.
+     * <p>
+     * A quote that is never closed quotes the remainder of the pattern, as in {@link java.text.MessageFormat}.
+     * </p>
      *
      * @param pattern  pattern to parse.
      * @param pos      current parse position.
@@ -190,7 +193,10 @@ public class ExtendedMessageFormat extends MessageFormat {
                 next(pos);
             }
         }
-        throw new IllegalArgumentException("Unterminated quoted string at position " + start);
+        // The quote is never closed, so the rest of the pattern is quoted text.
+        if (appendTo != null) {
+            appendTo.append(c, start, pos.getIndex() - start);
+        }
     }
 
     /**
