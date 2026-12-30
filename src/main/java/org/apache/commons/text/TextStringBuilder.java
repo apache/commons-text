@@ -2420,7 +2420,7 @@ public class TextStringBuilder implements CharSequence, Appendable, Serializable
         if (strLen == 1) {
             return lastIndexOf(str.charAt(0), startIndex);
         }
-        for (int i = startIndex - strLen + 1; i >= 0; i--) {
+        for (int i = Math.min(startIndex, size - strLen); i >= 0; i--) {
             boolean found = true;
             for (int j = 0; j < strLen && found; j++) {
                 found = str.charAt(j) == buffer[i + j];
