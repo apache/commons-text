@@ -542,4 +542,22 @@ class ExtendedMessageFormatTest {
         assertThrowsExactly(IllegalArgumentException.class, () -> new ExtendedMessageFormat("{0}extra{", new HashMap<>()));
     }
 
+    @Test
+    void testUnterminatedQuoteWithRegistry() {
+        final Object[] args = { "Dummy" };
+        // A quote that is never closed quotes the rest of the pattern, so these are all valid patterns.
+        for (final String pattern : new String[] { "it's", "{0}it's", "don't {0}", "'", "'''", "a'b" }) {
+            final MessageFormat mf = createMessageFormat(pattern, Locale.ROOT);
+            // Sanity check to match the plain constructor, which delegates to the JRE
+            assertEquals(mf.format(args), new ExtendedMessageFormat(pattern, Locale.ROOT).format(args), pattern);
+            final ExtendedMessageFormat emf = new ExtendedMessageFormat(pattern, Locale.ROOT, registry);
+            assertEquals(mf.format(args), emf.format(args), pattern);
+            assertEquals(mf.toPattern(), emf.toPattern(), pattern);
+        }
+        // Same, with a custom format element in front of the unterminated quote.
+        assertEquals("DUMMYits", new ExtendedMessageFormat("{0,upper}it's", Locale.ROOT, registry).format(args));
+        // An unterminated format element is still rejected.
+        assertThrowsExactly(IllegalArgumentException.class, () -> new ExtendedMessageFormat("{0,upper,it's", registry));
+    }
+
 }
