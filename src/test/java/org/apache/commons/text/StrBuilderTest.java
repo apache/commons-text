@@ -1263,6 +1263,21 @@ class StrBuilderTest {
     }
 
     @Test
+    void testLastIndexOf_String_int_matchStartingAtIndex() {
+        // a match that starts at startIndex and runs past it must be found, like String#lastIndexOf(String, int)
+        for (final String str : new String[] { "abab", "babcb", "xyzabc" }) {
+            final StrBuilder sb = new StrBuilder(str);
+            for (final String search : new String[] { "ab", "ba", "bcb", "abab", "zz" }) {
+                for (int i = -1; i <= str.length() + 1; i++) {
+                    final int startIndex = i;
+                    assertEquals(str.lastIndexOf(search, startIndex), sb.lastIndexOf(search, startIndex),
+                            () -> str + ".lastIndexOf(" + search + ", " + startIndex + ")");
+                }
+            }
+        }
+    }
+
+    @Test
     void testLastIndexOf_StrMatcher() {
         final StrBuilder sb = new StrBuilder();
         assertEquals(-1, sb.lastIndexOf((StrMatcher) null));

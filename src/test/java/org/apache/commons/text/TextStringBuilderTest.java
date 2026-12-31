@@ -1437,6 +1437,21 @@ class TextStringBuilderTest {
     }
 
     @Test
+    void testLastIndexOf_String_int_matchStartingAtIndex() {
+        // a match that starts at startIndex and runs past it must be found, like String#lastIndexOf(String, int)
+        for (final String str : new String[] { "abab", "babcb", "xyzabc" }) {
+            final TextStringBuilder sb = new TextStringBuilder(str);
+            for (final String search : new String[] { "ab", "ba", "bcb", "abab", "zz" }) {
+                for (int i = -1; i <= str.length() + 1; i++) {
+                    final int startIndex = i;
+                    assertEquals(str.lastIndexOf(search, startIndex), sb.lastIndexOf(search, startIndex),
+                            () -> str + ".lastIndexOf(" + search + ", " + startIndex + ")");
+                }
+            }
+        }
+    }
+
+    @Test
     void testLastIndexOf_StringMatcher() {
         final TextStringBuilder sb = new TextStringBuilder();
         assertEquals(-1, sb.lastIndexOf((StringMatcher) null));
